@@ -7,7 +7,7 @@ import zipfile
 import datetime
 import requests
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUCKET = os.path.join(ROOT, "bucket")
 OUT = os.path.join(ROOT, "list.json")
 ICONS = os.path.join(ROOT, "assets", "icons")

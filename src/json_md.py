@@ -2,6 +2,7 @@ import os
 import json
 import subprocess
 from pathlib import Path
+from datetime import datetime
 
 def get_file_git_date(file_path: str) -> str | None:
     cmd = [
@@ -25,7 +26,15 @@ def get_file_git_date(file_path: str) -> str | None:
         return None
     return output
 
-out_file = Path("README.md")
+def get_updated_at(file_path: str) -> str | None:
+    with open(file_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    raw = data.get("updated_at", "")
+    date_val = datetime.fromisoformat(raw.replace("Z", "+00:00")).date().isoformat() if raw else ""
+
+    return date_val
+
+out_file = Path("List.md")
 
 def json_md(input_folder="./bucket", md_out=out_file):
     md_lines = ["# 软件清单", "", "| 名称 | 版本 | 主页 | 下载 | 更新日期 |", "| ---- | ---- | ---- | ---- | -------- |"]
@@ -46,6 +55,8 @@ def json_md(input_folder="./bucket", md_out=out_file):
 
             homepage_val = data.get("homepage", "")
             version_val = data.get("version", "")
+            raw = data.get("updated_at", "")
+            date_val = datetime.fromisoformat(raw.replace("Z", "+00:00")).date().isoformat() if raw else ""
             # 优先64bit地址
             url_val = data.get("architecture", {}).get("64bit", {}).get("url", "")
             if not url_val:
@@ -62,8 +73,12 @@ def json_md(input_folder="./bucket", md_out=out_file):
             name = url_val.rstrip('/').split('/')[-1]
             name = name.replace(")", "")
 
-            update_date = get_file_git_date(file_path)
-
+            update_date = date_val
+            # 如果没有更新时间，则尝试获取git提交时间
+            if not update_date:
+                git_date = get_file_git_date(file_path)
+                if git_date:
+                    update_date = git_date
             row = f"| {name} | {version_val} | {homepage_val} | {url_val} | {update_date} |"
             md_lines.append(row)
             count += 1
