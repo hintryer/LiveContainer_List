@@ -34,7 +34,7 @@ def get_updated_at(file_path: str) -> str | None:
 
     return date_val
 
-out_file = Path("List.md")
+out_file = Path("软件清单.md")
 
 def json_md(input_folder="./bucket", md_out=out_file):
     md_lines = ["# 软件清单", "", "| 名称 | 版本 | 主页 | 下载 | 更新日期 |", "| ---- | ---- | ---- | ---- | -------- |"]
@@ -85,7 +85,7 @@ def json_md(input_folder="./bucket", md_out=out_file):
             print(f"✅已处理: {filename}")
 
     with open(md_out, "w", encoding="utf-8") as f:
-        f.write("\n".join(md_lines))
+        f.write("\n".join(md_lines) + "\n")
     print(f"\n✅完成，共 {count} 条记录")
 
 if __name__ == "__main__":
