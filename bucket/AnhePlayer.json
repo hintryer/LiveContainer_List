@@ -1,0 +1,18 @@
+{
+  "version": "1.4.15",
+  "description": "独立的原生 iPhone 客户端，最低 iOS 16。支持本地音乐、洛雪音源、在线电台，以及与安卓和桌面端互通的 WebDAV 歌单与收藏备份。",
+  "homepage": "https://github.com/raclen/AnhePlayer-iOS",
+  "license": "GPL-3.0",
+  "url": "https://github.com/raclen/AnhePlayer-iOS/releases/download/v1.4.15/AnhePlayer-v1.4.15-unsigned.ipa",
+  "hash": "sha256:28fbe31e673b1f2769043456324521afd87d04ade8d92d33832e967c19c31123",
+  "checkver": {
+    "github": "raclen/AnhePlayer-iOS",
+    "regex": "AnhePlayer.*\\.ipa"
+  },
+  "autoupdate": {
+    "url": "https://github.com/raclen/AnhePlayer-iOS/releases/download/v$version/AnhePlayer-v$version-unsigned.ipa"
+  },
+  "notes": [
+    "Scoop only archives the iOS IPA; use iLoader or Sideloadly to install it on iOS."
+  ]
+}

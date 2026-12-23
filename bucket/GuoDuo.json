@@ -1,0 +1,13 @@
+{
+    "version": "2.0",
+    "description": "原生 SwiftUI 红果短剧客户端",
+    "homepage": "https://github.com/81199000/GuoDuo",
+    "license": "GPL-3.0",
+    "url": "https://github.com/81199000/GuoDuo/releases/download/v2.0/GuoDuo-2.0-unsigned.ipa",
+    "hash": "67b7c7f19f3768870b2c0c8a9f6ceeb57f9fc24698b0fa0114c08499f34dc808",
+    "checkver": "github",
+    "autoupdate": {
+        "url": "https://github.com/81199000/GuoDuo/releases/download/v$version/GuoDuo-$version-unsigned.ipa"
+    },
+    "notes": "Scoop only archives the iOS IPA; use iLoader or Sideloadly to install it on iOS."
+}
