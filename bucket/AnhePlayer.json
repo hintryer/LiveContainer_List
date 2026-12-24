@@ -1,10 +1,10 @@
 {
-    "version": "0.1.36",
+    "version": "0.1.38",
     "description": "独立的原生 iPhone 客户端，最低 iOS 16。支持本地音乐、洛雪音源、在线电台，以及与安卓和桌面端互通的 WebDAV 歌单与收藏备份。",
     "homepage": "https://github.com/raclen/AnhePlayer-iOS",
     "license": "GPL-3.0",
-    "url": "https://github.com/raclen/AnhePlayer-iOS/releases/download/v0.1.36/AnhePlayer-iOS-v0.1.36-build48-unsigned.ipa",
-    "hash": "sha256:d036878e0f4b4b4cced9d31adccf5cca724919cc7d5ca8bf9065ad3463487017",
+    "url": "https://github.com/raclen/AnhePlayer-iOS/releases/download/v0.1.38/AnhePlayer-iOS-v0.1.38-build50-unsigned.ipa",
+    "hash": "sha256:9136eb3a8980521e7116351f762c0ae4ef090f008d71adfbb1528782432db32f",
     "checkver": {
         "github": "raclen/AnhePlayer-iOS",
         "regex": "AnhePlayer.*\\.ipa"
@@ -15,9 +15,9 @@
     "notes": [
         "Scoop only archives the iOS IPA; use iLoader or Sideloadly to install it on iOS."
     ],
-    "body": "# AnhePlayer iOS v0.1.36 · build 48\n\n## 本次更新\n\n- 同步安卓第一批功能：汽水 vid 与音质档位安全映射、五平台歌手搜索和歌手曲目分页、单曲按次选质及实际文件音质反馈。\n- WebDAV 新增独立扩展同步文件，覆盖国内／网络电台收藏、公开在线歌单收藏及可选 LX 脚本同步。脚本原文同步默认关闭，需明确确认；全部候选验证后原子保存，不自动启用新音源。\n- 保留未知同步条目；未知内容不当作远端删除，扩展恢复不能绕过旧歌单覆盖保护。手动换源优先于在途同步结果。\n- 歌词行距支持 2–24pt、默认 8pt，完整歌词、纯文本与三行预览共用设置。\n- 侧栏宽度与安卓对齐：屏宽 78%，限制为 272–320pt。主页面同步平推，支持边缘方向锁、连续跟手、中途反向接管、快速滑动和 42% 距离阈值；设置与关于固定底部。\n- 支持音源脚本自报更新提醒与原位文件替换，候选验证成功后才替换。\n\n本次没有加入音乐服务器、完整标签编辑器或自定义播放器背景。\n\n## 下载与安装\n\n- 附件为未签名 iPhone arm64 IPA，最低 iOS 16.0，需要使用者自行侧载签名；不是 App Store 发布，也不能直接在 Safari 或“文件”里安装。\n- WMA 源码与许可证随对应源码归档提供。附件大小与 SHA-256 见 SHA256SUMS.txt。\n- 原生编译、非 UI 回归和包结构验证不替代真机安装、界面、侧栏手势、下载、锁屏或车机验收。\n\n## 构建与验证\n\n- 提交：c797402f55f6b3f47d64d45ec7ea4d7c53ce302b\n- [同一提交的编译与回归](https://github.com/raclen/AnhePlayer-iOS/actions/runs/50734997172)\n- [对应 IPA 构建](https://github.com/raclen/AnhePlayer-iOS/actions/runs/50736709099)\n- 发布前核对 ZIP CRC、iphoneos arm64、版本与构建号、最低系统、可执行权限、必要资源与 WMA 许可证；发布后重新下载核验 SHA-256。\n",
-    "updated_at": "2026-12-21T06:19:22Z",
-    "size": 5794693,
-    "name": "AnhePlayer-iOS-v0.1.36-build48-unsigned.ipa",
-    "asset_updated_at": "2026-12-21T06:07:39Z"
+    "body": "# AnhePlayer iOS v0.1.38 · build 50\n\n## 本次更新\n\n- 播放页默认开启「沉浸式播放」（对齐安卓，可在播放设置或播放页「更多」菜单切换回经典封面）：全宽封面上下羽化渐隐，顶部歌曲与歌手悬浮在封面渐变之上，封面下缘叠放两行歌词预览；按封面顶部／中部／底部三段采样生成背景渐变与模糊层，无封面时使用独立渐变占位。\n- 歌词调整收进播放页「更多」菜单与歌词页左下「词」标签弹窗：可调歌词字号、行距、恢复默认与查找其他歌词；移除歌词页常驻调整卡片，显示完整歌词时保持屏幕常亮。\n- 进度条改为细轨道自绘滑块（拖动放大圆点，保留 VoiceOver 调节），播控按钮改为纯白主次层级；「更多」菜单补充图标及「切换为经典封面／开启沉浸式封面」入口。\n- 修复第三方键盘收起后底部迷你播放器停留在键盘位置：曲库与歌曲详情页的迷你播放器固定在底部安全区（仅忽略键盘安全区），页面内容以占位高度让出空间；侧栏宽度改由背景读取容器尺寸，不再包裹导航栈。\n\n## 下载与安装\n\n- 附件为未签名 iPhone arm64 IPA，最低 iOS 16.0，需要使用者自行侧载签名；不是 App Store 发布，也不能直接在 Safari 或“文件”里安装。\n- WMA 源码与许可证随对应源码归档提供。附件 SHA-256 见 `SHA256SUMS.txt`。\n- 原生编译、非 UI 回归和包结构验证不替代真机安装、界面、键盘、锁屏或车机验收。\n\n## 构建与验证\n\n- 提交：`5623cf7d2f9520658c0c5ae69732051caef58b8b`\n- [同一提交的编译与回归](https://github.com/raclen/AnhePlayer-iOS/actions/runs/51589356728)\n- [对应 IPA 构建](https://github.com/raclen/AnhePlayer-iOS/actions/runs/51592297239)\n- 发布前核对 ZIP CRC、iphoneos arm64、版本与构建号、最低系统、可执行权限、必要资源与 WMA 许可证；发布后重新下载核验 SHA-256。\n",
+    "updated_at": "2026-12-24T13:58:17Z",
+    "size": 6467914,
+    "name": "AnhePlayer-iOS-v0.1.38-build50-unsigned.ipa",
+    "asset_updated_at": "2026-12-24T13:57:08Z"
 }
