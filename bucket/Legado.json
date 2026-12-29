@@ -1,0 +1,25 @@
+{
+    "version": "3.26.12210450",
+    "description": "Legado iOS IPA构建包",
+    "homepage": "https://github.com/huajideshutiao/legado",
+    "license": "GPL‑3.0",
+    "url": "https://github.com/huajideshutiao/legado/releases/download/multiplatform-test/legado-3.26.12210450-ios-unsigned.ipa",
+    "hash": "dd456cafdd402679c634b528c0e38bc6859df6f1050c23d0234b0f4ab33c341d",
+    "checkver": {
+        "url": "https://api.github.com/repos/huajideshutiao/legado/releases",
+        "jp": "$[?(@.assets[?(@.name =~ /legado-.*-ios-unsigned\\.ipa/)])]",
+        "re": "\"tag_name\":\"([^\"]+)\".*?\"name\":\"legado-([\\.\\d]+)-ios-unsigned\\.ipa\"",
+        "replace": "$2"
+    },
+    "autoupdate": {
+        "url": "https://github.com/huajideshutiao/legado/releases/download/$match1/legado-$version-ios-unsigned.ipa",
+        "hash": {
+            "url": "$url"
+        }
+    },
+    "prerelease": true,
+    "notes": [
+        "iOS IPA包，Windows不能直接运行；使用SideStore/AltStore安装",
+        "`$[?()]`：筛选外层 releases 数组，返回整条 release 对象（`tag_name`、assets 全都在）"
+    ]
+}

@@ -28,7 +28,6 @@ jobs:
 
       - name: Update
         run: |
-          python src/scoop.py
           python src/build_source.py
           python src/json_md.py
 
