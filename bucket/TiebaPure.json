@@ -1,18 +1,34 @@
 {
-    "version": "1.4.15",
+    "version": "1.5.0",
     "description": "SwiftUI 第三方百度贴吧客户端",
     "homepage": "https://github.com/infinityf4p/TiebaPure-iOS",
     "license": "GPL-3.0",
-    "url": "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.4.15/TiebaPure-v1.4.15-unsigned.ipa",
-    "hash": "sha256:28fbe31e673b1f2769043456324521afd87d04ade8d92d33832e967c19c31123",
+    "url": "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.0/TiebaPure-v1.5.0-unsigned.ipa",
+    "hash": "0cf40982be990d218a5104f2adc1aba0379787f6eeb5b6d0e3633d60142143ba",
     "checkver": "github",
     "autoupdate": {
         "url": "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v$version/TiebaPure-v$version-unsigned.ipa"
     },
-    "notes": [
-        "Scoop only archives the iOS IPA; use iLoader or Sideloadly to install it on iOS."
+    "notes": "Scoop only archives the iOS IPA; use iLoader or Sideloadly to install it on iOS.",
+    "body": [
+        "## What's included",
+        "",
+        "- Stabilizes Home tab reselection and refresh behavior after scrolling.",
+        "- Returning from a thread or search now closes that screen first; the next Home tap refreshes the feed.",
+        "- A Home tap during an in-flight refresh returns to the top without creating a duplicate request.",
+        "- Bumps the app and Open In extension to version `1.4.15` (build `59`).",
+        "",
+        "## Download",
+        "",
+        "`TiebaPure-v1.4.15-unsigned.ipa` is an intentionally unsigned arm64 IPA for local installation/signing.",
+        "",
+        "- Minimum iOS: `16.4`",
+        "- Commit: `5a87225190d6a79b1e3ad3b7d846edd407d416c7`",
+        "- SHA-256: `28fbe31e673b1f2769043456324521afd87d04ade8d92d33832e967c19c31123`",
+        "",
+        "CI `ci-ok` passed on PR #86, including unit tests, iOS compatibility checks, UI smoke tests, iPad layout tests, and the Release build.",
+        ""
     ],
-    "body": "## What's included\n\n- Stabilizes Home tab reselection and refresh behavior after scrolling.\n- Returning from a thread or search now closes that screen first; the next Home tap refreshes the feed.\n- A Home tap during an in-flight refresh returns to the top without creating a duplicate request.\n- Bumps the app and Open In extension to version `1.4.15` (build `59`).\n\n## Download\n\n`TiebaPure-v1.4.15-unsigned.ipa` is an intentionally unsigned arm64 IPA for local installation/signing.\n\n- Minimum iOS: `16.4`\n- Commit: `5a87225190d6a79b1e3ad3b7d846edd407d416c7`\n- SHA-256: `28fbe31e673b1f2769043456324521afd87d04ade8d92d33832e967c19c31123`\n\nCI `ci-ok` passed on PR #86, including unit tests, iOS compatibility checks, UI smoke tests, iPad layout tests, and the Release build.\n",
     "updated_at": "2026-10-10T06:07:37Z",
     "size": 9347637,
     "name": "TiebaPure-v1.4.15-unsigned.ipa",
