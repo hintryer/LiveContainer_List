@@ -1,23 +1,23 @@
 {
-  "version": "nightly",
-  "description": "自动化平台。包含：切换 App Store 账号、 跳过中国广告",
-  "homepage": "https://github.com/swipt-automation/swipt",
-  "license": "GPL-3.0-or-later",
-  "url": "https://github.com/swipt-automation/swipt/releases/download/nightly/Swipt.ipa",
-  "hash": "sha256:0b57b388430201b60eca3b4d2d7629528fdd47a49ea2bcb1e5de51b5163641a9",
-  "checkver": {
-    "url": "https://api.github.com/repos/swipt-automation/swipt/releases/tags/nightly",
-    "jp": "$.assets[0].updated_at",
-    "re": "(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z",
-    "replace": "$1.$2.$3"
-  },
-  "autoupdate": {
-    "url": "https://github.com/swipt-automation/swipt/releases/download/nightly/Swipt.ipa"
-  },
-  "prerelease": true,
-  "notes": [
-    "This is an iOS IPA package. It cannot run on Windows.",
-    "Use iLoader, Sideloadly, SideStore, or AltStore to install it on iOS.",
-    "The asset is from the Swipt nightly GitHub Release."
-  ]
+    "version": "2026.12.25",
+    "description": "自动化平台。包含：切换 App Store 账号、 跳过中国广告",
+    "homepage": "https://github.com/swipt-automation/swipt",
+    "license": "GPL-3.0-or-later",
+    "url": "https://github.com/swipt-automation/swipt/releases/download/nightly/Swipt.ipa",
+    "hash": "bc434287368045991c0cce9b1dd7b86369a4cc287d00fc1a19894a76fc106ecf",
+    "checkver": {
+        "url": "https://api.github.com/repos/swipt-automation/swipt/releases/tags/nightly",
+        "jp": "$.assets[0].updated_at",
+        "re": "(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z",
+        "replace": "$1.$2.$3"
+    },
+    "autoupdate": {
+        "url": "https://github.com/swipt-automation/swipt/releases/download/nightly/Swipt.ipa"
+    },
+    "prerelease": true,
+    "notes": [
+        "This is an iOS IPA package. It cannot run on Windows.",
+        "Use iLoader, Sideloadly, SideStore, or AltStore to install it on iOS.",
+        "The asset is from the Swipt nightly GitHub Release."
+    ]
 }
