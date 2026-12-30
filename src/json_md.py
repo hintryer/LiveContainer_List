@@ -3,7 +3,8 @@ import json
 import subprocess
 from pathlib import Path
 from datetime import datetime
-
+from manifest_loader import parse_manifest
+from githubapi import pick_release
 def get_file_git_date(file_path: str) -> str | None:
     cmd = [
         "git",
@@ -87,6 +88,9 @@ def json_md(input_folder="./bucket", md_out=out_file):
     with open(md_out, "w", encoding="utf-8") as f:
         f.write("\n".join(md_lines) + "\n")
     print(f"\n✅完成，共 {count} 条记录")
-
+def test_json_md():
+    res=parse_manifest("./bucket/LiveContainer.json")
+    rers=pick_release(res.repo,res.url)
+    print(f"✅ 读取 manifest 成功: {rers.release[0].body}，URL: {rers.asset_updated_at}")
 if __name__ == "__main__":
-    json_md()
+    test_json_md()

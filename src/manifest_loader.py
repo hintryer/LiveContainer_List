@@ -1,7 +1,10 @@
 # manifest_loader.py
+from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
+from types import SimpleNamespace
 from urllib.parse import unquote, urlparse, urlunparse
 import json
 import logging
@@ -16,11 +19,11 @@ class ReleaseError(RuntimeError):
 
 
 @dataclass(frozen=True, slots=True)
-class CheckVerResult:
-    """版本检查中的 GitHub 仓库解析结果。"""
+class RepositoryResult:
+    """GitHub 仓库解析结果，同时保留失败原因。"""
 
-    repo: Optional[str] = None
-    error: Optional[str] = None
+    repo: str | None
+    error: str | None = None
 
 
 def _resolve_path(file_path: str | Path) -> Path:
@@ -55,7 +58,9 @@ def save_json(data: dict | list[dict], file_path: str | Path) -> Path:
                 temporary_path.unlink(missing_ok=True)
             except OSError:
                 logger.warning("清理临时文件失败: %s", temporary_path)
-        raise ReleaseError(f"无法保存 JSON 文件: {path}") from exc
+        message = f"无法保存 JSON 文件: {path}"
+        logger.error("%s: %s", message, exc)
+        raise ReleaseError(message) from exc
 
     return path
 
@@ -67,7 +72,9 @@ def load_json(json_path: str | Path = "./releases.json") -> list[dict] | dict:
         with path.open("r", encoding="utf-8") as f:
             data: Any = json.load(f)
     except (OSError, json.JSONDecodeError) as exc:
-        raise ReleaseError(f"无法读取 JSON 文件: {path}") from exc
+        message = f"无法读取 JSON 文件: {path}"
+        logger.error("%s: %s", message, exc)
+        raise ReleaseError(message) from exc
 
     if not isinstance(data, (list, dict)):
         raise ReleaseError(f"{path} 顶层必须是 JSON 数组或对象")
@@ -77,28 +84,38 @@ def load_json(json_path: str | Path = "./releases.json") -> list[dict] | dict:
 
 
 def extract_manifest_url(manifest: dict) -> str:
-    """优先取 architecture.64bit.url，回退到顶层 url；去掉 query 参数。"""
+    """优先取 architecture.64bit.url，再回退到顶层 url 或 autoupdate.url。"""
     if not isinstance(manifest, dict):
         raise TypeError("manifest 必须是字典")
 
-    url_64: Optional[str] = None
+    candidates: list[Any] = []
     architecture = manifest.get("architecture")
     if isinstance(architecture, dict):
         arch_64 = architecture.get("64bit")
-        if isinstance(arch_64, dict) and isinstance(arch_64.get("url"), str):
-            url_64 = arch_64["url"]
+        if isinstance(arch_64, dict):
+            candidates.append(arch_64.get("url"))
 
-    top_url = manifest.get("url")
-    if isinstance(top_url, list):
-        top_url = next(
-            (item for item in top_url if isinstance(item, str) and item.strip()), ""
-        )
+    candidates.append(manifest.get("url"))
 
-    selected_url = url_64 if isinstance(url_64, str) and url_64.strip() else top_url
-    if not isinstance(selected_url, str) or not selected_url.strip():
-        raise ValueError("manifest 缺少 url 或 architecture.64bit.url")
+    autoupdate = manifest.get("autoupdate")
+    if isinstance(autoupdate, dict):
+        candidates.append(autoupdate.get("url"))
 
-    parsed = urlparse(selected_url.strip())
+    selected_url: str | None = None
+    for candidate in candidates:
+        if isinstance(candidate, list):
+            candidate = next(
+                (item for item in candidate if isinstance(item, str) and item.strip()),
+                None,
+            )
+        if isinstance(candidate, str) and candidate.strip():
+            selected_url = candidate.strip()
+            break
+
+    if not selected_url:
+        raise ValueError("manifest 缺少 url、architecture.64bit.url 或 autoupdate.url")
+
+    parsed = urlparse(selected_url)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         raise ValueError(f"无法解析下载地址: {selected_url}")
     return urlunparse((parsed.scheme, parsed.netloc, parsed.path, parsed.params, "", ""))
@@ -114,7 +131,7 @@ def extract_filename_from_url(url: str) -> str:
     return unquote(parsed.path.rstrip("/").rsplit("/", 1)[-1]).strip()
 
 
-def _github_repo(value: str) -> Optional[str]:
+def _github_repo(value: str) -> str | None:
     """从 GitHub URL 或 owner/repo 字符串中提取仓库。"""
     if not isinstance(value, str):
         return None
@@ -133,7 +150,7 @@ def _github_repo(value: str) -> Optional[str]:
         else:
             return None
     elif host in {"github.com", "www.github.com"}:
-        path = path
+        pass
     elif parsed.scheme or "." in host:
         return None
 
@@ -143,14 +160,16 @@ def _github_repo(value: str) -> Optional[str]:
         if owner and repo:
             if repo.lower().endswith(".git"):
                 repo = repo[:-4]
-            return f"{owner}/{repo}"
+            return f"{owner}/{repo}" if repo else None
     return None
 
 
-def github_repository(manifest: dict) -> CheckVerResult:
+def github_repository(manifest: dict) -> RepositoryResult:
     """从 checkver、homepage 或 URL 中识别 GitHub 仓库。"""
     if not isinstance(manifest, dict):
-        return CheckVerResult(error="manifest 必须是字典")
+        message = "manifest 必须是字典"
+        logger.warning("%s，实际类型: %s", message, type(manifest).__name__)
+        return RepositoryResult(None, message)
 
     checkver = manifest.get("checkver")
     if isinstance(checkver, dict):
@@ -158,42 +177,53 @@ def github_repository(manifest: dict) -> CheckVerResult:
         if github_value:
             repo = _github_repo(str(github_value))
             if repo:
-                return CheckVerResult(repo=repo)
-            return CheckVerResult(error="GitHub 仓库格式无效")
+                return RepositoryResult(repo)
+            message = f"checkver.github 值无法解析为 GitHub 仓库: {github_value}"
+            logger.warning("%s", message)
+            return RepositoryResult(None, message)
 
         for key in ("url", "github"):
             value = checkver.get(key)
             if isinstance(value, str):
                 repo = _github_repo(value)
                 if repo:
-                    return CheckVerResult(repo=repo)
+                    return RepositoryResult(repo)
     elif isinstance(checkver, str):
         if checkver.strip().casefold() != "github":
-            return CheckVerResult(error="字符串 checkver 值不受支持，仅支持 'github'")
+            message = f"字符串 checkver 值不受支持，仅支持 'github': {checkver}"
+            logger.warning("%s", message)
+            return RepositoryResult(None, message)
 
     for key in ("homepage", "url"):
         value = manifest.get(key)
         if isinstance(value, str):
             repo = _github_repo(value)
             if repo:
-                return CheckVerResult(repo=repo)
+                return RepositoryResult(repo)
 
     autoupdate = manifest.get("autoupdate")
-    if isinstance(autoupdate, dict) and isinstance(autoupdate.get("url"), str):
-        repo = _github_repo(autoupdate["url"])
-        if repo:
-            return CheckVerResult(repo=repo)
+    if isinstance(autoupdate, dict):
+        autoupdate_url = autoupdate.get("url")
+        if isinstance(autoupdate_url, str):
+            repo = _github_repo(autoupdate_url)
+            if repo:
+                return RepositoryResult(repo)
 
     if checkver is None:
-        return CheckVerResult(error="manifest 缺少 checkver")
-    return CheckVerResult(error="无法推断 GitHub 仓库")
+        message = "manifest 缺少 checkver 字段，无法推断 GitHub 仓库"
+    else:
+        message = "无法从 manifest 中推断 GitHub 仓库，检查 checkver、homepage 或 URL 字段"
+    logger.warning("%s", message)
+    return RepositoryResult(None, message)
 
 
 def scan_buckets(bucket_dir: str | Path) -> list[dict[str, Any]]:
     """扫描 bucket 下的 manifest，并返回应用摘要。"""
     root = _resolve_path(bucket_dir)
     if not root.is_dir():
-        raise ReleaseError(f"bucket 目录不存在: {root}")
+        message = f"bucket 目录不存在: {root}"
+        logger.error("%s", message)
+        raise ReleaseError(message)
 
     items: list[dict[str, Any]] = []
     for path in sorted(root.glob("*.json"), key=lambda item: item.name.lower()):
@@ -202,12 +232,13 @@ def scan_buckets(bucket_dir: str | Path) -> list[dict[str, Any]]:
             if not isinstance(data, dict):
                 raise ReleaseError(f"manifest 顶层必须是对象: {path}")
 
-            result = github_repository(data)
+            repository = github_repository(data)
             items.append({
                 "app_name": path.stem,
                 "local_version": str(data.get("version", "")),
                 "has_autoupdate": bool(data.get("autoupdate")),
-                "github_repo": result.repo,
+                "github_repo": repository.repo,
+                "repo_error": repository.error,
             })
         except ReleaseError as exc:
             logger.warning("跳过无效 manifest %s: %s", path.name, exc)
@@ -223,17 +254,17 @@ def parse_manifest(file_path: str | Path) -> dict[str, Any] | None:
             raise ReleaseError(f"manifest 顶层必须是对象: {manifest_path}")
 
         url = extract_manifest_url(manifest)
-        result = github_repository(manifest)
-        return {
-            "version": manifest.get("version", ""),
-            "homepage": manifest.get("homepage", ""),
-            "url": url,
-            "repo": result.repo,
-            "repo_error": result.error,
-            "name": extract_filename_from_url(url) or manifest.get("name", ""),
-            "manifest_path": str(manifest_path),
-            "manifest": manifest,
-        }
+        repository = github_repository(manifest)
+        return SimpleNamespace(
+            version=manifest.get("version", ""),
+            homepage=manifest.get("homepage", ""),
+            url=url,
+            repo=repository.repo,
+            repo_error=repository.error,
+            name=extract_filename_from_url(url) or manifest.get("name", ""),
+            manifest_path=str(manifest_path),
+            manifest=manifest,
+        )
     except (ReleaseError, TypeError, ValueError) as exc:
         logger.error("读取 manifest 失败 %s: %s", file_path, exc)
         return None
@@ -245,6 +276,7 @@ if __name__ == "__main__":
     file_path = buckets_root / "LiveContainer.json"
     result = parse_manifest(file_path)
     if result:
-        print(json.dumps(result, ensure_ascii=False, indent=4))
+        print(result)
+        print(f"✅ 读取 manifest 成功: {result.version}，URL: {result.url}")
     else:
         print(f"读取 manifest 失败: {file_path}")
