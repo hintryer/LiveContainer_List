@@ -20,10 +20,5 @@
     "checkver": "github",
     "autoupdate": {
         "url": "https://github.com/nab138/iloader/releases/download/v$version/iloader-windows-x64.exe"
-    },
-    "body": "## What's Changed\r\n* Fix resetting anisette state (both a bug introduced in v2.4.4 for keyring users and a long standing bug for non-keyring users)\r\n* Fix Apple TV SetProhibited error by @dnicolson in https://github.com/nab138/iloader/pull/774\r\n* Add Thai language to the languages list by @cxti07 in https://github.com/nab138/iloader/pull/1477\r\n* Add Thai localization for application strings by @cxti07 in https://github.com/nab138/iloader/pull/1491\r\n* Added Western Armenian and Updated Eastern Armenian localization by @Ordyan777 in https://github.com/nab138/iloader/pull/1486\r\n* Changed Eastern Armenian language to Western Armenian Localization by @Ordyan777 in https://github.com/nab138/iloader/pull/1485\r\n* Refining Vietnamese localization strings by @baocreata in https://github.com/nab138/iloader/pull/1483\r\n\r\n## New Contributors\r\n* @dnicolson made their first contribution in https://github.com/nab138/iloader/pull/774\r\n* @cxti07 made their first contribution in https://github.com/nab138/iloader/pull/1477\r\n\r\n**Full Changelog**: https://github.com/nab138/iloader/compare/v2.4.4...v2.4.5",
-    "updated_at": "2026-12-13T19:35:16Z",
-    "size": 6272185,
-    "name": "iloader-windows-x64.exe",
-    "asset_updated_at": "2026-12-13T19:35:13Z"
+    }
 }

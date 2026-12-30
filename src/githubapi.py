@@ -66,7 +66,11 @@ def pick_release(
         github.close()
 
 def main(argv: Sequence[str] | None = None) -> int:
-    print("根据清单中的版本和下载 URL，匹配 GitHub release 与 asset。"    )
+    print("=== GitHub Release 匹配工具 ===")
+    pick_release(
+        repo_name="",
+        url="",
+    )
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, List, Optional
 from types import SimpleNamespace
 from urllib.parse import unquote, urlparse, urlunparse
 import json
@@ -13,7 +13,16 @@ import tempfile
 
 logger = logging.getLogger(__name__)
 
-
+@dataclass
+class ScoopManifest:
+    """Scoop 清单信息，支持 .version / .url 点访问"""
+    file_path: str
+    app_name: str
+    version: str
+    url: Optional[str]
+    homepage: Optional[str]
+    error: Optional[str] = None
+    
 class ReleaseError(RuntimeError):
     """自定义异常：manifest / release 处理错误。"""
 
@@ -258,6 +267,7 @@ def parse_manifest(file_path: str | Path) -> dict[str, Any] | None:
         return SimpleNamespace(
             version=manifest.get("version", ""),
             homepage=manifest.get("homepage", ""),
+            description=manifest.get("description", ""),
             url=url,
             repo=repository.repo,
             repo_error=repository.error,
@@ -269,7 +279,23 @@ def parse_manifest(file_path: str | Path) -> dict[str, Any] | None:
         logger.error("读取 manifest 失败 %s: %s", file_path, exc)
         return None
 
+def scan_bucket_manifests(bucket_root: str) -> List[ScoopManifest]:
+    """
+    扫描 bucket 目录，读取所有 json 清单
+    :param bucket_root: buckets 文件夹路径
+    :return: 清单对象列表
+    """
+    bucket_path = Path(bucket_root)
+    if not bucket_path.is_dir():
+        raise ValueError(f"指定的 bucket 根目录不存在: {bucket_root}")
 
+    manifests=[]
+    for json_file in bucket_path.glob("*.json"):
+        manifest = parse_manifest(json_file)
+        if manifest:
+            manifests.append(manifest)
+
+    return manifests
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     buckets_root = Path(__file__).resolve().parent.parent / "bucket"
@@ -280,3 +306,8 @@ if __name__ == "__main__":
         print(f"✅ 读取 manifest 成功: {result.version}，URL: {result.url}")
     else:
         print(f"读取 manifest 失败: {file_path}")
+    ss=scan_bucket_manifests(buckets_root)
+    print(f"✅ 扫描 bucket 完成，共 {len(ss)} 个清单")
+    print("扫描结果:")
+    for manifest in ss: 
+        print(f"- {manifest.name}: version={manifest.version}, url={manifest.url}, homepage={manifest.homepage}")
