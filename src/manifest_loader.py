@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, List, Optional,Dict
-from types import SimpleNamespace
 from urllib.parse import unquote, urlparse, urlunparse
 import json
 import logging
@@ -22,20 +21,19 @@ class AppManifest:
     :param description: 项目简介
     :param url: 下载地址
     :param repo: GitHub 仓库 owner/repo
-    :param repo_error: 仓库解析错误信息，正常为 None
-    :param name: 应用名称
+    :param appname: 应用名称
+    :param manifest_name: 清单文件名
     :param manifest_path: 清单文件本地路径
     :param manifest: 原始 manifest 字典
     :param updated_at: asset 更新时间
     """
     version: str
     homepage: str
-    """清单内版本号"""
     description: str
     url: str
     repo: Optional[str]
-    repo_error: Optional[str]
-    name: str
+    appname: str
+    manifest_name: str
     manifest_path: str
     manifest: Dict
     updated_at: Optional[str] = None
@@ -147,8 +145,8 @@ def extract_manifest_url(manifest: dict) -> str:
     return urlunparse((parsed.scheme, parsed.netloc, parsed.path, parsed.params, "", ""))
 
 
-def extract_filename_from_url(url: str) -> str:
-    """从 URL 路径提取并解码文件名。"""
+def extract_appname_from_url(url: str) -> str:
+    """从 URL 路径提取并解码应用名。"""
     if not isinstance(url, str):
         return ""
     parsed = urlparse(url.strip())
@@ -287,8 +285,8 @@ def parse_manifest(file_path: str | Path) -> AppManifest:
             description=manifest.get("description", ""),
             url=url,
             repo=repository.repo,
-            repo_error=repository.error,
-            name=extract_filename_from_url(url) or manifest.get("name", ""),
+            appname=extract_appname_from_url(url) or manifest.get("name", ""),
+            manifest_name=Path(manifest_path).name,
             manifest_path=str(manifest_path),
             manifest=manifest,
         )
@@ -328,4 +326,4 @@ if __name__ == "__main__":
     print(f"✅ 扫描 bucket 完成，共 {len(ss)} 个清单")
     print("扫描结果:")
     for manifest in ss: 
-        print(f"- {manifest.name}: version={manifest.version}, url={manifest.url}, homepage={manifest.homepage}")
+        print(f"- {manifest.appname}: version={manifest.manifest_name}, url={manifest.url}, homepage={manifest.homepage}")

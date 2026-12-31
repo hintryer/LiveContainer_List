@@ -57,6 +57,7 @@ def download_file(url: str, save_path: str) -> None:
 
 def main() -> None:
     info, icon_path = inspect_ipa("./swipt.ipa")
+    app_name = info.get("CFBundleDisplayName") or info.get("CFBundleName") or "未知应用"
     print(f"Bundle ID: {info.get('CFBundleIdentifier', '未知')}")
     print(f"Version: {info.get('CFBundleShortVersionString', '未知')}")
     print(f"Icon: {icon_path or '未找到'}")
