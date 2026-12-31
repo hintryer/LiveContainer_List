@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, List, Optional,Dict
 from types import SimpleNamespace
 from urllib.parse import unquote, urlparse, urlunparse
 import json
@@ -14,14 +14,31 @@ import tempfile
 logger = logging.getLogger(__name__)
 
 @dataclass
-class ScoopManifest:
-    """Scoop 清单信息，支持 .version / .url 点访问"""
-    file_path: str
-    app_name: str
+class AppManifest:
+    """应用清单解析对象
+
+    :param version: 清单内版本号
+    :param homepage: 项目主页链接
+    :param description: 项目简介
+    :param url: 下载地址
+    :param repo: GitHub 仓库 owner/repo
+    :param repo_error: 仓库解析错误信息，正常为 None
+    :param name: 应用名称
+    :param manifest_path: 清单文件本地路径
+    :param manifest: 原始 manifest 字典
+    :param updated_at: asset 更新时间
+    """
     version: str
-    url: Optional[str]
-    homepage: Optional[str]
-    error: Optional[str] = None
+    homepage: str
+    """清单内版本号"""
+    description: str
+    url: str
+    repo: Optional[str]
+    repo_error: Optional[str]
+    name: str
+    manifest_path: str
+    manifest: Dict
+    updated_at: Optional[str] = None
     
 class ReleaseError(RuntimeError):
     """自定义异常：manifest / release 处理错误。"""
@@ -254,7 +271,7 @@ def scan_buckets(bucket_dir: str | Path) -> list[dict[str, Any]]:
     return items
 
 
-def parse_manifest(file_path: str | Path) -> dict[str, Any] | None:
+def parse_manifest(file_path: str | Path) -> AppManifest:
     """读取 manifest，组装扫描条目；失败时返回 None。"""
     try:
         manifest_path = _resolve_path(file_path)
@@ -264,7 +281,7 @@ def parse_manifest(file_path: str | Path) -> dict[str, Any] | None:
 
         url = extract_manifest_url(manifest)
         repository = github_repository(manifest)
-        return SimpleNamespace(
+        return AppManifest(
             version=manifest.get("version", ""),
             homepage=manifest.get("homepage", ""),
             description=manifest.get("description", ""),
@@ -279,7 +296,7 @@ def parse_manifest(file_path: str | Path) -> dict[str, Any] | None:
         logger.error("读取 manifest 失败 %s: %s", file_path, exc)
         return None
 
-def scan_bucket_manifests(bucket_root: str) -> List[ScoopManifest]:
+def scan_bucket_manifests(bucket_root: str) -> List[AppManifest]:
     """
     扫描 bucket 目录，读取所有 json 清单
     :param bucket_root: buckets 文件夹路径
@@ -307,6 +324,7 @@ if __name__ == "__main__":
     else:
         print(f"读取 manifest 失败: {file_path}")
     ss=scan_bucket_manifests(buckets_root)
+
     print(f"✅ 扫描 bucket 完成，共 {len(ss)} 个清单")
     print("扫描结果:")
     for manifest in ss: 
