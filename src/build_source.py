@@ -6,6 +6,7 @@ import plistlib
 import zipfile
 import datetime
 import requests
+from ipa_utils import extract_icon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUCKET = os.path.join(ROOT, "bucket")
@@ -15,45 +16,6 @@ RAW_ICON_BASE = "https://raw.githubusercontent.com/hintryer/IOSlist/main/assets/
 os.makedirs(ICONS, exist_ok=True)
 
 apps = []
-
-
-def extract_icon(archive, info):
-    names = archive.namelist()
-    preferred = []
-
-    icons = info.get("CFBundleIcons", {}) if info else {}
-    primary = icons.get("CFBundlePrimaryIcon", {}) if isinstance(icons, dict) else {}
-    if isinstance(primary, dict):
-        preferred.extend(primary.get("CFBundleIconFiles", []) or [])
-    if info:
-        preferred.extend(info.get("CFBundleIconFiles", []) or [])
-
-    for base in preferred:
-        for name in names:
-            lower_name = name.lower()
-            if lower_name.endswith((".png", ".jpg", ".jpeg")):
-                if base.lower() in os.path.basename(lower_name):
-                    return name
-
-    candidates = []
-    for name in names:
-        lower_name = name.lower()
-        if lower_name.endswith(".png") and ".app/" in lower_name:
-            basename = os.path.basename(lower_name)
-            if "icon" in basename or "app" in basename:
-                candidates.append(name)
-
-    best = None
-    best_size = 0
-    for name in candidates:
-        try:
-            size = len(archive.read(name))
-            if size > best_size:
-                best = name
-                best_size = size
-        except Exception:
-            continue
-    return best
 
 
 for path in glob.glob(os.path.join(BUCKET, "*.json")):
