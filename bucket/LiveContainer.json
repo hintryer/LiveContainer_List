@@ -1,10 +1,10 @@
 {
-    "version": "20261227",
+    "version": "20261231",
     "description": "开源电脑端侧载助手工具。",
     "homepage": "https://github.com/LiveContainer/LiveContainer",
     "license": "AGPL-3.0",
     "url": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer+SideStore.ipa",
-    "hash": "c240af93c151cb488265b1432f85227e557555b5ef374a3f5560f77bd357afe9",
+    "hash": "0e41afda940cef2298cddf92737761704a30a06cb1b44184bc6aa3080ddb9632",
     "checkver": {
         "url": "https://api.github.com/repos/LiveContainer/LiveContainer/releases/tags/nightly",
         "jp": "$.name",
