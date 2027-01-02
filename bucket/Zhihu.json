@@ -1,10 +1,10 @@
 {
-    "version": "0.10.3",
+    "version": "0.11.2",
     "description": "轻量第三方知乎客户端",
     "homepage": "https://github.com/huamurui/zhihu-minus-minus",
     "license": "GPL-3.0",
-    "url": "https://github.com/huamurui/zhihu-minus-minus/releases/download/v0.10.3/zhihu-minus-minus-v0.10.3-unsigned.ipa",
-    "hash": "sha256:8315aa449f9412fc38cfc49851e5d87963dfca7787908301a031b2eb9ca73160",
+    "url": "https://github.com/huamurui/zhihu-minus-minus/releases/download/v0.11.2/zhihu-minus-minus-v0.11.2-unsigned.ipa",
+    "hash": "46eec4086467f4eb542cc82a3af36c7e6995c5ce9f27f36d11946b7d8afeb380",
     "checkver": "github",
     "autoupdate": {
         "url": "https://github.com/huamurui/zhihu-minus-minus/releases/download/v$version/zhihu-minus-minus-v$version-unsigned.ipa"
